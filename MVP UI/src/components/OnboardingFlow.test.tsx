@@ -3,16 +3,10 @@ import OnboardingFlow from './OnboardingFlow';
 import type { CollectedFlowData } from '../services/scannerService';
 
 function completeStepOne() {
-  fireEvent.change(screen.getByPlaceholderText('Jane'), { target: { value: 'Jane' } });
-  fireEvent.change(screen.getByPlaceholderText('Smith'), { target: { value: 'Smith' } });
-  fireEvent.change(screen.getByPlaceholderText('Acme SaaS, Inc.'), { target: { value: 'Acme' } });
   fireEvent.change(screen.getByPlaceholderText('https://example.com'), {
     target: { value: 'https://www.salesforce.com/' },
   });
-  fireEvent.change(screen.getByPlaceholderText('jane@company.com'), {
-    target: { value: 'jane@acme.com' },
-  });
-  fireEvent.click(screen.getByText('Scan My Website'));
+  fireEvent.click(screen.getByText('Scan Website'));
 }
 
 describe('OnboardingFlow', () => {

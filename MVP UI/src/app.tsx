@@ -7,14 +7,24 @@ import RemediationTracker from './components/RemediationTracker';
 import OnboardingFlow from './components/OnboardingFlow';
 import ReportView from './components/ReportView';
 import ReAuditView from './components/ReAuditView';
+import Class5Root from './class5/Class5Root';
 import { Finding } from './types';
 import { generateReportPdf } from './services/apiClient';
 import { scannerService } from './services/scannerService';
 
+const DEMO_USER = { firstName: 'Demo', lastName: 'reviewer', companyName: 'CandorLens demo' };
+
+/** `?demo=class5` skips onboarding and opens the Class 5 area with a demo user. */
+function isClass5Demo(): boolean {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get('demo') === 'class5';
+}
+
 export default function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [onboardingData, setOnboardingData] = useState<any>(null);
-  const [activeTab, setActiveTab] = useState('overview');
+  const [isDemo] = useState(isClass5Demo);
+  const [isLoggedIn, setIsLoggedIn] = useState(isDemo);
+  const [onboardingData, setOnboardingData] = useState<any>(isDemo ? DEMO_USER : null);
+  const [activeTab, setActiveTab] = useState(isDemo ? 'class5' : 'overview');
   const [selectedFinding, setSelectedFinding] = useState<Finding | null>(null);
   const [allFindings, setAllFindings] = useState<Finding[]>([]);
   const [lastScanPagesDiscovered, setLastScanPagesDiscovered] = useState<number | null>(null);
@@ -249,6 +259,8 @@ export default function App() {
             verificationStatusMessage={verificationStatusMessage}
           />
         );
+      case 'class5':
+        return <Class5Root />;
       default:
         return (
           <DashboardHome

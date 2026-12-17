@@ -10,7 +10,8 @@ import {
   Bell,
   ChevronRight,
   Menu,
-  X
+  X,
+  MessageSquareWarning
 } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -35,6 +36,7 @@ export default function Layout({ children, activeTab, setActiveTab, findingsCoun
     { id: 'findings', label: 'Findings', icon: AlertCircle, badge: findingsCount },
     { id: 'remediation', label: 'Remediation', icon: CheckCircle },
     { id: 'report', label: 'Report', icon: FileText },
+    { id: 'class5', label: 'Chatbot audits', icon: MessageSquareWarning },
   ];
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
@@ -73,8 +75,9 @@ export default function Layout({ children, activeTab, setActiveTab, findingsCoun
                 setActiveTab(item.id);
                 setIsSidebarOpen(false);
               }}
+              aria-current={activeTab === item.id ? 'page' : undefined}
               className={cn(
-                "w-full flex items-center gap-2 px-3 py-2.5 text-[14px] transition-all duration-150 rounded-lg group",
+                "w-full flex items-center gap-2 px-3 py-2.5 text-[14px] transition-all duration-150 rounded-lg group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand-primary)]",
                 activeTab === item.id 
                   ? "bg-[#f2f2f2] text-[#27272a]" 
                   : "text-[#888] hover:text-[#27272a] hover:bg-[#fafafa]"
@@ -82,12 +85,11 @@ export default function Layout({ children, activeTab, setActiveTab, findingsCoun
             >
               <item.icon size={18} className={cn(activeTab === item.id ? "opacity-100" : "opacity-70")} />
               <span>{item.label}</span>
-              {item.badge && (
+              {item.badge ? (
                 <span className="ml-auto bg-[rgba(220,38,38,0.1)] text-[#dc2626] text-[11px] font-medium px-1.5 py-0.5 rounded-full min-w-[17px] h-4 flex items-center justify-center">
                   {item.badge}
                 </span>
-              )}
-              {!item.badge && (
+              ) : (
                 <ChevronRight size={13} className="ml-auto opacity-30" />
               )}
             </button>

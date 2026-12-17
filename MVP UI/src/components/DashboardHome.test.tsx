@@ -2,11 +2,15 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import DashboardHome from './DashboardHome';
 import { scannerService } from '../services/scannerService';
 
-vi.mock('../services/scannerService', () => ({
-  scannerService: {
-    scanInput: vi.fn(),
-  },
-}));
+vi.mock('../services/scannerService', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../services/scannerService')>();
+  return {
+    ...actual,
+    scannerService: {
+      scanInput: vi.fn(),
+    },
+  };
+});
 
 describe('DashboardHome', () => {
   it('triggers backend scan and forwards findings', async () => {
@@ -49,7 +53,7 @@ describe('DashboardHome', () => {
 
     await waitFor(() => {
       expect(scannerService.scanInput).toHaveBeenCalledWith('Start your free trial');
-      expect(onScanComplete).toHaveBeenCalledWith(findings, 1);
+      expect(onScanComplete).toHaveBeenCalledWith(findings, 1, undefined);
     });
   });
 });
