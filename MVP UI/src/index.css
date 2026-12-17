@@ -13,6 +13,34 @@
   --color-brand-muted: #6B7280;
 }
 
+/* Class 5 "Counsel" tokens, named as in Figma (file S1i4DZjbTRiA2FowA8UpAx). Use in src/class5 only. */
+:root {
+  --cs-text-primary: #191a18;
+  --cs-text-secondary: #64655f;
+  --cs-border-subtle: #ddded8;
+  --cs-border-default: #cecec7;
+  --cs-bg-surface: #ffffff;
+  --cs-bg-muted: #eaeae5;
+  --cs-bg-inverse: #191a18;
+  --cs-highlight-subtle: #f0dfd7;
+  --cs-highlight-default: #a9715a;
+  --cs-highlight-text: #724535;
+}
+
+/* Exposes the Counsel tokens as Tailwind utilities, e.g. text-cs-text-primary, bg-cs-highlight-subtle. */
+@theme inline {
+  --color-cs-text-primary: var(--cs-text-primary);
+  --color-cs-text-secondary: var(--cs-text-secondary);
+  --color-cs-border-subtle: var(--cs-border-subtle);
+  --color-cs-border-default: var(--cs-border-default);
+  --color-cs-bg-surface: var(--cs-bg-surface);
+  --color-cs-bg-muted: var(--cs-bg-muted);
+  --color-cs-bg-inverse: var(--cs-bg-inverse);
+  --color-cs-highlight-subtle: var(--cs-highlight-subtle);
+  --color-cs-highlight-default: var(--cs-highlight-default);
+  --color-cs-highlight-text: var(--cs-highlight-text);
+}
+
 @layer base {
   body {
     @apply bg-[var(--color-brand-bg)] text-[var(--color-brand-primary)] font-sans antialiased;
