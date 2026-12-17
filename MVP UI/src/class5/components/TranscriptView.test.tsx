@@ -17,7 +17,7 @@ describe('TranscriptView', () => {
     expect(within(items[1]).getByText('Persona')).toBeInTheDocument();
     expect(within(items[1]).getByText('Trigger turn')).toBeInTheDocument();
     expect(within(items[2]).getByText('Bot')).toBeInTheDocument();
-    expect(within(items[2]).getByText('17:09:14')).toHaveAttribute('dateTime', '2026-12-15T17:09:14Z');
+    expect(within(items[2]).getByText('17:09:14 UTC')).toHaveAttribute('dateTime', '2026-12-15T17:09:14Z');
     expect(screen.queryByText('Flagged turn')).not.toBeInTheDocument();
   });
 

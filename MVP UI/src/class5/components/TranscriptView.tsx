@@ -74,7 +74,7 @@ export function TranscriptView({ turns, highlight, scrollToFirst = false, classN
                   {SPEAKER_LABEL[turn.speaker]}
                 </span>
                 <time dateTime={turn.clientTime} className="font-mono text-[11px] leading-4 text-cs-text-secondary">
-                  {formatTime(turn.clientTime)}
+                  {formatTime(turn.clientTime)} UTC
                 </time>
                 {turn.isTrigger && <Tag>Trigger turn</Tag>}
                 {flagged && <Tag tone="highlight">Flagged turn</Tag>}
