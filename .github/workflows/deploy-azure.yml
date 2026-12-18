@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - "backend/**"
+      - "ml/**"
+      - "taxonomy/**"
+      - "scripts/**"
+      - "entrypoint.sh"
       - "requirements.txt"
       - "Dockerfile"
       - ".github/workflows/deploy-azure.yml"
