@@ -97,7 +97,7 @@ export default function Class5Root({ initialView = { name: 'audits' } }: Class5R
         <Info size={14} aria-hidden="true" />
         <span>Demo data. Fictional platforms.</span>
       </div>
-      <div ref={containerRef} key={key} className="flex-1 px-6 sm:px-10 py-6 sm:py-9">
+      <div ref={containerRef} key={key} className="flex-1 px-6 sm:px-10 py-6 sm:py-7">
         {renderView()}
       </div>
     </div>

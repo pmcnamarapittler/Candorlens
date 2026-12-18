@@ -25,6 +25,8 @@ export default function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(isDemo);
   const [onboardingData, setOnboardingData] = useState<any>(isDemo ? DEMO_USER : null);
   const [activeTab, setActiveTab] = useState(isDemo ? 'class5' : 'overview');
+  // Bumped on every sidebar click on Chatbot audits, so the Class 5 area returns to its audit list.
+  const [class5Visit, setClass5Visit] = useState(0);
   const [selectedFinding, setSelectedFinding] = useState<Finding | null>(null);
   const [allFindings, setAllFindings] = useState<Finding[]>([]);
   const [lastScanPagesDiscovered, setLastScanPagesDiscovered] = useState<number | null>(null);
@@ -34,6 +36,7 @@ export default function App() {
   const [verificationStatusMessage, setVerificationStatusMessage] = useState<string | null>(null);
 
   const handleTabChange = (tab: string) => {
+    if (tab === 'class5') setClass5Visit((n) => n + 1);
     setActiveTab(tab);
     setSelectedFinding(null);
   };
@@ -260,7 +263,12 @@ export default function App() {
           />
         );
       case 'class5':
-        return <Class5Root />;
+        // Keyed Fragment, not a key on Class5Root: without @types/react, tsc checks key against the component's props.
+        return (
+          <React.Fragment key={class5Visit}>
+            <Class5Root />
+          </React.Fragment>
+        );
       default:
         return (
           <DashboardHome
