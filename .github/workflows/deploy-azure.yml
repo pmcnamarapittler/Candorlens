@@ -3,6 +3,11 @@ name: Deploy Backend to Azure Container Apps
 on:
   push:
     branches: [main]
+    paths:
+      - "backend/**"
+      - "requirements.txt"
+      - "Dockerfile"
+      - ".github/workflows/deploy-azure.yml"
   workflow_dispatch:
 
 env:
