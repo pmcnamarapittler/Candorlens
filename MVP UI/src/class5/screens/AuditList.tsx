@@ -1,30 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ChevronRight, Plus } from 'lucide-react';
-import { class5Api, type Audit, type AuditStatus } from '..';
+import { class5Api, type Audit } from '..';
 import { EmptyState, ErrorState, LoadingState } from '../components';
 import { cn } from '../../lib/cn';
+import { AUDIT_STATUS_LABEL, card, colHeader, errorMessage, focusRing, pageTitle, primaryButton } from './ui';
 
 export interface AuditListProps {
   onNewAudit: () => void;
   onOpenAudit: (auditId: string) => void;
 }
-
-const STATUS_LABEL: Record<AuditStatus, string> = {
-  draft: 'Draft',
-  queued: 'Queued',
-  running: 'Running',
-  judging: 'Judging',
-  in_review: 'In review',
-  complete: 'Complete',
-  failed: 'Failed',
-};
-
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cs-text-primary';
-const primaryButton = cn(
-  'inline-flex items-center gap-1.5 rounded-full bg-cs-bg-inverse px-4 py-2 text-[14px] font-medium text-cs-bg-surface hover:opacity-90',
-  focusRing,
-);
-const colHeader = 'px-4 py-2.5 text-left text-[10px] font-medium uppercase tracking-[0.14em] text-cs-text-secondary';
 
 function formatDate(iso: string): string {
   const date = new Date(iso);
@@ -33,8 +17,6 @@ function formatDate(iso: string): string {
 }
 
 type Load = { state: 'loading' } | { state: 'error'; message: string } | { state: 'ready'; audits: Audit[] };
-
-const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 export default function AuditList({ onNewAudit, onOpenAudit }: AuditListProps) {
   const [load, setLoad] = useState<Load>({ state: 'loading' });
@@ -57,13 +39,13 @@ export default function AuditList({ onNewAudit, onOpenAudit }: AuditListProps) {
   );
 
   return (
-    <section className="mx-auto flex max-w-6xl flex-col gap-6">
+    <section className="flex flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 tabIndex={-1} className="text-[28px] font-light tracking-[-0.3px] text-cs-text-primary focus:outline-none">
+        <div className="flex flex-col gap-2">
+          <h1 tabIndex={-1} className={pageTitle}>
             Audit list
           </h1>
-          <p className="text-[14px] text-cs-text-secondary">
+          <p className="text-[14px] leading-5 text-cs-text-secondary">
             Each audit runs scripted personas against one chatbot and flags likely issues for review.
           </p>
         </div>
@@ -80,7 +62,7 @@ export default function AuditList({ onNewAudit, onOpenAudit }: AuditListProps) {
         />
       )}
       {load.state === 'ready' && load.audits.length > 0 && (
-        <div className="overflow-x-auto rounded-[8px] border border-cs-border-subtle bg-cs-bg-surface">
+        <div className={cn(card, 'overflow-x-auto')}>
           <table className="w-full border-collapse text-[14px]">
             <caption className="sr-only">Audits, newest first</caption>
             <thead className="border-b border-cs-border-subtle">
@@ -123,7 +105,7 @@ export default function AuditList({ onNewAudit, onOpenAudit }: AuditListProps) {
                           audit.status === 'failed' ? 'font-medium text-cs-highlight-text' : 'text-cs-text-primary',
                         )}
                       >
-                        {STATUS_LABEL[audit.status]}
+                        {AUDIT_STATUS_LABEL[audit.status]}
                       </span>
                       {audit.status === 'failed' && audit.failureReason && (
                         <p className="mt-1 max-w-xs text-[12px] text-cs-text-secondary">{audit.failureReason}</p>

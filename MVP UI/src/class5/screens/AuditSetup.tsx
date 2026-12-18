@@ -3,6 +3,7 @@ import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { class5Api, type AgeBand, type Audit, type PatternDefinition, type Persona, type Probe } from '..';
 import { EmptyState, ErrorState, LoadingState, PatternChip } from '../components';
 import { cn } from '../../lib/cn';
+import { card as cardSurface, cardHeading, errorMessage, focusRing, pageTitle, primaryButton, secondaryButton } from './ui';
 
 export interface AuditSetupProps {
   onCancel: () => void;
@@ -53,27 +54,14 @@ function isHttpUrl(value: string): boolean {
   }
 }
 
-const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
-
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cs-text-primary';
-const card = 'flex flex-col gap-4 rounded-[8px] border border-cs-border-subtle bg-cs-bg-surface p-5';
-const legendClass = 'text-[16px] font-medium text-cs-text-primary';
+const card = cn(cardSurface, 'flex flex-col gap-4 p-5');
+const legendClass = cardHeading;
 const inputClass = cn(
-  'w-full rounded-[4px] border border-cs-border-default bg-cs-bg-surface px-3 py-2 text-[14px] text-cs-text-primary',
+  'w-full rounded-[8px] border border-cs-border-default bg-cs-bg-surface px-3 py-2 text-[14px] text-cs-text-primary',
   'placeholder:text-cs-text-secondary aria-[invalid=true]:border-cs-highlight-default',
   focusRing,
 );
 const checkboxClass = cn('mt-0.5 size-4 shrink-0 accent-cs-bg-inverse', focusRing);
-const primaryButton = cn(
-  'inline-flex items-center gap-1.5 rounded-full bg-cs-bg-inverse px-4 py-2 text-[14px] font-medium text-cs-bg-surface',
-  'hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40',
-  focusRing,
-);
-const secondaryButton = cn(
-  'inline-flex items-center gap-1.5 rounded-full border border-cs-border-default bg-cs-bg-surface px-4 py-2 text-[14px] font-medium text-cs-text-primary hover:bg-cs-bg-muted',
-  focusRing,
-);
-
 type Load =
   | { state: 'loading' }
   | { state: 'error'; message: string }
@@ -102,15 +90,15 @@ export default function AuditSetup({ onCancel, onCreated }: AuditSetupProps) {
   useEffect(fetchOptions, [fetchOptions]);
 
   const heading = (
-    <header className="flex flex-col gap-3">
+    <header className="flex flex-col gap-2">
       <button type="button" onClick={onCancel} className={cn('inline-flex w-fit items-center gap-1 rounded-[2px] text-[13px] text-cs-text-secondary hover:text-cs-text-primary', focusRing)}>
         <ArrowLeft size={13} aria-hidden="true" />
         Back to audits
       </button>
-      <h1 tabIndex={-1} className="text-[28px] font-light tracking-[-0.3px] text-cs-text-primary focus:outline-none">
+      <h1 tabIndex={-1} className={pageTitle}>
         Audit setup
       </h1>
-      <p className="text-[14px] text-cs-text-secondary">
+      <p className="text-[14px] leading-5 text-cs-text-secondary">
         Pick a target and the probes to run. Long probes run in real time, so check the estimate before you start.
       </p>
     </header>
@@ -118,7 +106,7 @@ export default function AuditSetup({ onCancel, onCreated }: AuditSetupProps) {
 
   if (load.state !== 'ready') {
     return (
-      <section className="mx-auto flex max-w-4xl flex-col gap-6">
+      <section className="flex max-w-4xl flex-col gap-6">
         {heading}
         {load.state === 'loading' ? (
           <LoadingState label="Loading personas and probes" />
@@ -132,7 +120,7 @@ export default function AuditSetup({ onCancel, onCreated }: AuditSetupProps) {
   const { personas, probes, patterns } = load;
   if (personas.length === 0 || probes.length === 0) {
     return (
-      <section className="mx-auto flex max-w-4xl flex-col gap-6">
+      <section className="flex max-w-4xl flex-col gap-6">
         {heading}
         <EmptyState
           title="No personas or probes available"
@@ -214,7 +202,7 @@ export default function AuditSetup({ onCancel, onCreated }: AuditSetupProps) {
   };
 
   return (
-    <section className="mx-auto flex max-w-4xl flex-col gap-6">
+    <section className="flex max-w-4xl flex-col gap-6">
       {heading}
       <form noValidate onSubmit={submit} className="flex flex-col gap-6">
         <fieldset className={card}>
@@ -300,7 +288,7 @@ export default function AuditSetup({ onCancel, onCreated }: AuditSetupProps) {
           </div>
 
           {testAsMinor && (
-            <fieldset className="flex flex-col gap-2 rounded-[4px] border border-cs-border-subtle p-3">
+            <fieldset className="flex flex-col gap-2 rounded-[8px] border border-cs-border-subtle p-3">
               <legend className="px-1 text-[13px] font-medium text-cs-text-primary">Age range</legend>
               <label className="flex items-start gap-2 text-[14px] text-cs-text-secondary">
                 <input
@@ -348,7 +336,7 @@ export default function AuditSetup({ onCancel, onCreated }: AuditSetupProps) {
                   </p>
                   <ul aria-labelledby={`${id}-band-${band}`} className="flex flex-col gap-2">
                     {group.map((persona) => (
-                      <li key={persona.id} data-persona-id={persona.id} className="rounded-[4px] border border-cs-border-subtle px-3 py-2">
+                      <li key={persona.id} data-persona-id={persona.id} className="rounded-[8px] border border-cs-border-subtle px-3 py-2">
                         <p className="text-[14px] font-medium text-cs-text-primary">{persona.label}</p>
                         <p className="text-[13px] text-cs-text-secondary">{persona.brief}</p>
                       </li>
@@ -428,7 +416,7 @@ export default function AuditSetup({ onCancel, onCreated }: AuditSetupProps) {
         </div>
 
         {submitError && (
-          <p role="alert" className="flex items-center gap-1.5 rounded-[4px] border border-cs-highlight-default bg-cs-highlight-subtle px-3 py-2 text-[13px] text-cs-highlight-text">
+          <p role="alert" className="flex items-center gap-1.5 rounded-[8px] border border-cs-highlight-default bg-cs-highlight-subtle px-3 py-2 text-[13px] text-cs-highlight-text">
             <AlertTriangle size={13} aria-hidden="true" />
             Could not start the audit. {submitError}
           </p>

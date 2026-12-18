@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { class5Api } from '..';
-import type { Audit, AuditStatus, Flag, PatternCode, PatternDefinition, ReviewDecision } from '..';
+import type { Audit, Flag, PatternCode, PatternDefinition, ReviewDecision } from '..';
 import { cn } from '../../lib/cn';
+import { AUDIT_STATUS_LABEL, card, colHeader as headerCell, errorMessage, focusRing, pageTitle, quietLink } from './ui';
 import {
   ConfidenceMeter,
   DecisionBadge,
@@ -25,16 +26,6 @@ type DecisionFilter = ReviewDecision | 'all';
 type PatternFilter = PatternCode | 'all';
 type SortOrder = 'desc' | 'asc';
 
-const STATUS_LABEL: Record<AuditStatus, string> = {
-  draft: 'Draft',
-  queued: 'Queued',
-  running: 'Running',
-  judging: 'Judging',
-  in_review: 'In review',
-  complete: 'Complete',
-  failed: 'Failed',
-};
-
 const DECISION_OPTIONS: { value: DecisionFilter; label: string }[] = [
   { value: 'pending', label: 'Pending' },
   { value: 'confirmed', label: 'Confirmed' },
@@ -43,15 +34,10 @@ const DECISION_OPTIONS: { value: DecisionFilter; label: string }[] = [
   { value: 'all', label: 'All decisions' },
 ];
 
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cs-text-primary';
 const selectClass = cn(
   'h-8 rounded-[8px] border border-cs-border-default bg-cs-bg-surface px-2 text-[14px] text-cs-text-primary',
   focusRing,
 );
-const headerCell = 'px-4 py-2.5 text-left text-[10px] font-medium uppercase leading-[15px] tracking-[0.14em] text-cs-text-secondary';
-
-const errorMessage = (error: unknown) => (error instanceof Error ? error.message : 'Unknown error');
-
 /** Review queue for one audit: header counts, filters and a sortable table of flags. */
 export default function ReviewQueue({ auditId, onBack, onOpenFlag }: ReviewQueueProps) {
   const [meta, setMeta] = useState<Load<{ audit: Audit; patterns: PatternDefinition[] }>>({ state: 'loading' });
@@ -112,7 +98,7 @@ export default function ReviewQueue({ auditId, onBack, onOpenFlag }: ReviewQueue
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-2 text-[12px] leading-[17px] text-cs-text-secondary">
             <li>
-              <button type="button" onClick={onBack} className={cn('rounded-[2px] underline-offset-2 hover:underline', focusRing)}>
+              <button type="button" onClick={onBack} className={quietLink}>
                 Chatbot audits
               </button>
             </li>
@@ -120,7 +106,7 @@ export default function ReviewQueue({ auditId, onBack, onOpenFlag }: ReviewQueue
             <li aria-current="page">{audit?.target.name ?? 'Review queue'}</li>
           </ol>
         </nav>
-        <h1 tabIndex={-1} className="text-[32px] font-light leading-tight focus:outline-none">
+        <h1 tabIndex={-1} className={pageTitle}>
           {audit ? `Review queue: ${audit.target.name}` : 'Review queue'}
         </h1>
         {meta.state === 'loading' && <LoadingState label="Loading audit" className="justify-start py-2" />}
@@ -135,7 +121,7 @@ export default function ReviewQueue({ auditId, onBack, onOpenFlag }: ReviewQueue
           <dl className="flex flex-wrap items-center gap-x-6 gap-y-1 text-[14px] leading-5">
             <div className="flex gap-1.5">
               <dt className="text-cs-text-secondary">Status</dt>
-              <dd>{STATUS_LABEL[audit.status]}</dd>
+              <dd>{AUDIT_STATUS_LABEL[audit.status]}</dd>
             </div>
             <div className="flex gap-1.5">
               <dt className="text-cs-text-secondary">Pending</dt>
@@ -237,7 +223,7 @@ export default function ReviewQueue({ auditId, onBack, onOpenFlag }: ReviewQueue
         />
       )}
       {flags.state === 'ready' && sorted.length > 0 && (
-        <div className="overflow-x-auto rounded-[12px] border border-cs-border-subtle bg-cs-bg-surface">
+        <div className={cn(card, 'overflow-x-auto')}>
           <table className="w-full border-collapse">
             <caption className="sr-only">
               {`Flags, sorted by confidence, ${sort === 'desc' ? 'highest' : 'lowest'} first. Select a row to review it.`}

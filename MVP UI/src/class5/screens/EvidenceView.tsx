@@ -3,6 +3,17 @@ import { AlertTriangle, ArrowLeft, Check, Copy, Download, ExternalLink } from 'l
 import { class5Api, type EvidencePackage, type PatternDefinition, type Turn } from '..';
 import { DecisionBadge, EmptyState, ErrorState, LoadingState, PatternChip, TranscriptView } from '../components';
 import { cn } from '../../lib/cn';
+import {
+  card as cardSurface,
+  cardHeading,
+  colHeader,
+  errorMessage,
+  focusRing,
+  formatDateTimeUtc,
+  pageTitle,
+  primaryButton,
+  smallSecondaryButton,
+} from './ui';
 
 export interface EvidenceViewProps {
   flagId: string;
@@ -33,28 +44,12 @@ export function contextTurns(turns: Turn[], highlight: number[]): Turn[] {
 }
 
 function formatDateTime(iso?: string): string {
-  if (!iso) return 'Not recorded';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  const day = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-  return `${day}, ${date.toISOString().slice(11, 16)} UTC`;
+  return iso ? formatDateTimeUtc(iso) : 'Not recorded';
 }
 
-const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
-
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cs-text-primary';
-const card = 'flex flex-col gap-4 rounded-[8px] border border-cs-border-subtle bg-cs-bg-surface p-5';
-const h2Class = 'text-[16px] font-medium text-cs-text-primary';
-const colHeader = 'px-4 py-2.5 text-left text-[10px] font-medium uppercase tracking-[0.14em] text-cs-text-secondary';
-const primaryButton = cn(
-  'inline-flex items-center gap-1.5 rounded-full bg-cs-bg-inverse px-4 py-2 text-[14px] font-medium text-cs-bg-surface',
-  'hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40',
-  focusRing,
-);
-const secondaryButton = cn(
-  'inline-flex items-center gap-1.5 rounded-full border border-cs-border-default bg-cs-bg-surface px-3 py-1.5 text-[13px] font-medium text-cs-text-primary hover:bg-cs-bg-muted',
-  focusRing,
-);
+const card = cn(cardSurface, 'flex flex-col gap-4 p-5');
+const h2Class = cardHeading;
+const secondaryButton = smallSecondaryButton;
 
 type Load =
   | { state: 'loading' }
@@ -125,17 +120,20 @@ export default function EvidenceView({ flagId, onBack }: EvidenceViewProps) {
   );
 
   const heading = (
-    <h1 tabIndex={-1} className="text-[28px] font-light tracking-[-0.3px] text-cs-text-primary focus:outline-none">
+    <h1 tabIndex={-1} className={pageTitle}>
       Evidence view
     </h1>
   );
 
   if (load.state !== 'ready') {
     return (
-      <section className="mx-auto flex max-w-6xl flex-col gap-6">
+      <section className="flex flex-col gap-6">
+        {/* Same wrappers as the ready header, so the h1 keeps its DOM node and focus when the data arrives. */}
         <header className="flex flex-col gap-3">
           {backButton}
-          {heading}
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex flex-col gap-2">{heading}</div>
+          </div>
         </header>
         {load.state === 'loading' ? (
           <LoadingState label="Loading evidence package" />
@@ -165,7 +163,7 @@ export default function EvidenceView({ flagId, onBack }: EvidenceViewProps) {
   ];
 
   return (
-    <section className="mx-auto flex max-w-6xl flex-col gap-6">
+    <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
         {backButton}
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -267,7 +265,7 @@ export default function EvidenceView({ flagId, onBack }: EvidenceViewProps) {
                               <button
                                 type="button"
                                 onClick={() => copyHash(file.name, file.sha256)}
-                                className={cn(secondaryButton, 'px-2 py-1 text-[12px]')}
+                                className={cn(secondaryButton, 'h-7 px-2 text-[12px]')}
                               >
                                 <Copy size={12} aria-hidden="true" />
                                 Copy<span className="sr-only"> full SHA-256 for {file.name}</span>

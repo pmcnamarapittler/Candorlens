@@ -4,6 +4,18 @@ import { class5Api } from '..';
 import type { Audit, Flag, PatternCode, PatternDefinition, ReviewInput, Transcript } from '..';
 import { cn } from '../../lib/cn';
 import {
+  card,
+  cardHeading,
+  errorMessage,
+  focusRing,
+  formatDateTimeUtc as formatDateTime,
+  pageTitle,
+  primaryButton,
+  quietLink,
+  secondaryButton,
+  smallSecondaryButton,
+} from './ui';
+import {
   ConfidenceMeter,
   DecisionBadge,
   ErrorState,
@@ -32,41 +44,9 @@ type Load = { state: 'loading' } | { state: 'error'; message: string } | { state
 
 type Decision = ReviewInput['decision'];
 
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cs-text-primary';
-const buttonBase = cn(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-[14px] leading-5',
-  'disabled:cursor-not-allowed disabled:opacity-50',
-  focusRing,
-);
-const primaryButton = cn(buttonBase, 'h-10 px-4 bg-cs-bg-inverse text-cs-bg-surface hover:opacity-90');
-const secondaryButton = cn(
-  buttonBase,
-  'h-10 px-4 border border-cs-border-default bg-cs-bg-surface text-cs-text-primary hover:bg-cs-bg-muted',
-);
-const smallSecondaryButton = cn(secondaryButton, 'h-8 px-3');
-const card = 'rounded-[12px] border border-cs-border-subtle bg-cs-bg-surface';
-const cardHeading = 'text-[14px] font-medium leading-5 text-cs-text-primary';
 const mono = 'font-mono text-[11px] leading-4 uppercase';
 
-const errorMessage = (error: unknown) => (error instanceof Error ? error.message : 'Unknown error');
-
 const byConfidence = (a: Flag, b: Flag) => b.confidence - a.confidence || a.id.localeCompare(b.id);
-
-/** "Dec 16, 2026, 20:14 UTC", matching the UTC times in the transcript. */
-function formatDateTime(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  const text = new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-    timeZone: 'UTC',
-  }).format(date);
-  return `${text} UTC`;
-}
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -130,14 +110,14 @@ export default function FlagReview({ flagId, auditId, onBack, onOpenEvidence, on
               <li>{data?.audit.target.name ?? auditId}</li>
               <li aria-hidden="true">/</li>
               <li>
-                <button type="button" onClick={onBack} className={cn('rounded-[2px] underline-offset-2 hover:underline', focusRing)}>
+                <button type="button" onClick={onBack} className={quietLink}>
                   Back to queue
                 </button>
               </li>
             </ol>
           </nav>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 tabIndex={-1} className="text-[32px] font-light leading-tight focus:outline-none">
+            <h1 tabIndex={-1} className={pageTitle}>
               {pattern?.name ?? 'Flag review'}
             </h1>
             {flag && (
